@@ -35,6 +35,12 @@ Then `npm run build` (or `yarn build`) inside `shared-ui/` whenever you change i
 
   Any of these can be omitted if a host app only needs a subset (e.g. just "@" mentions) — the missing trigger renders empty results instead of erroring. Also exports `EMPTY_DESCRIPTION_VALUE`, `extractMentions`, `extractModuleEntityPairs`, `docJSONToStructured` for turning the editor's structured `{ content, plainText }` value into an API payload.
 
+- `EmojiPicker` — controlled (`anchorEl`, `open`, `onClose`, `onSelect(char)`). Also at `@awtomated/shared-ui/EmojiPicker`, and `StandaloneUnavailable` at `@awtomated/shared-ui/StandaloneUnavailable`: these entries and `./MentionEditor` load no MUI (the root entry does).
+
+  Its popover keeps the class names `MuiPopover-root MuiModal-root` as markers: main-app's overlays and inline editors look for them to know a popup opened from them. Do not drop them before main-app stops looking.
+
+  `EmojiPicker`, the mention editor and `StandaloneUnavailable` take their look from `src/styles/useSharedStyles.js`: plain CSS on main-app's design tokens (CSS variables, with fallbacks), in the `mui` cascade layer.
+
 - `DriveAttachment` — Attachments field with Upload / Drive tabs and a persistent "Selected files" list. Headless: it renders caller-supplied `uploadRecords` and reports picks via `onFilesAdded` / `onDriveFilesSelected`; the Drive browser itself is caller-supplied via `renderDrive({ multiSelect, onFilesSelected, selectedIds })`, so this package never depends on drive-mf. The Drive slot has its own Suspense + error boundary: a Drive load failure shows an inline "Drive unavailable" state (Retry → `onDriveRetry`) while Upload, the selected-files list and the parent form keep working. See `main-app/src/app/shared-components/DocumentUpload/DocumentUploader.jsx`.
 
   Custom / overridden tabs: `tabs` (list of ids) decides which tabs show and their order; the optional `tabConfigInfo` map overrides the built-in config per id (shallow, caller wins). If an entry has a `component`, it replaces that tab's content (also for the built-in `upload` / `drive`); otherwise the built-in content renders. An id with neither built-in content nor a `component` is skipped.
@@ -58,7 +64,7 @@ See `main-app/src/app/main/Timesheet/components/LogTimePopover.js` for a live ex
 
 ## CI and releasing
 
-CI (GitHub Actions, `.github/workflows/ci.yml`, Node 24) runs on every pull request and on pushes to `share-component`: `yarn install --frozen-lockfile` (which runs the `prepare` build), a clean `yarn build`, and a check that every entry point in `package.json` (`main` and `exports`) exists in `dist/`. The repo has no lint and no test runner configured.
+CI (GitHub Actions, `.github/workflows/ci.yml`, Node 24) runs on every pull request and on pushes to `share-component`: `yarn install --frozen-lockfile` (which runs the `prepare` build), a clean `yarn build`, and a check that every entry point in `package.json` (`main` and `exports`) exists in `dist/`. The repo has no lint and no test runner configured; the `*.test.js` files run with a consuming app's Jest (React Testing Library, jsdom).
 
 Nothing is published to a package registry. To ship a new version:
 

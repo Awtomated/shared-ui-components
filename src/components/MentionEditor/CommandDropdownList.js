@@ -6,17 +6,7 @@ import {
   useState,
 } from "react";
 import { List as VirtualList } from "react-window";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import List from "@mui/material/List";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import ListSubheader from "@mui/material/ListSubheader";
-import Paper from "@mui/material/Paper";
-import Skeleton from "@mui/material/Skeleton";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
+import { useSharedStyles } from "../../styles/useSharedStyles";
 import { useDropdownKeyboardNav } from "./useDropdownKeyboardNav";
 
 const VIRTUALIZE_THRESHOLD = 100;
@@ -24,6 +14,7 @@ const ROW_HEIGHT = 36;
 const HEADER_HEIGHT = 26;
 const LIST_MAX_HEIGHT = 320;
 const SEARCH_DEBOUNCE_MS = 280;
+const CARD = "awt-sui awt-sui-card";
 
 const NO_MENTIONS = () => [];
 const NO_MODULES = () => [];
@@ -39,9 +30,7 @@ function highlightLabel(label, query) {
   return (
     <>
       {label.slice(0, index)}
-      <Box component="span" sx={{ fontWeight: 700, color: "primary.main" }}>
-        {label.slice(index, index + query.length)}
-      </Box>
+      <b>{label.slice(index, index + query.length)}</b>
       {label.slice(index + query.length)}
     </>
   );
@@ -99,56 +88,55 @@ function CommandRow({
   const row = flatRows[index];
   if (row.kind === "header") {
     return (
-      <ListSubheader
+      <div
         {...ariaAttributes}
-        key={row.key}
-        disableSticky
-        sx={{
-          lineHeight: `${HEADER_HEIGHT}px`,
-          fontSize: 11,
-          fontWeight: 700,
-          textTransform: "uppercase",
-          color: "text.secondary",
-        }}
-        style={style}
+        style={{ height: HEADER_HEIGHT, ...style }}
+        className="awt-sui-group awt-sui-heading"
       >
         {row.label}
-      </ListSubheader>
+      </div>
     );
   }
+  const selected = index === selectedIndex;
   return (
-    <ListItemButton
-      {...ariaAttributes}
-      key={row.key}
-      style={style}
-      selected={index === selectedIndex}
-      onMouseDown={(event) => {
-        event.preventDefault();
-        onSelectRow(index);
-      }}
-      sx={{ borderRadius: 1, minHeight: ROW_HEIGHT, py: 0.25 }}
-    >
-      {row.Icon && (
-        <ListItemIcon sx={{ minWidth: 32 }}>
-          <row.Icon fontSize="small" />
-        </ListItemIcon>
-      )}
-      <ListItemText
-        primary={highlightLabel(row.label, query)}
-        secondary={row.email}
-        slotProps={{ primary: { fontSize: 14 }, secondary: { fontSize: 11 } }}
-      />
-    </ListItemButton>
+    <div {...ariaAttributes} style={style} className="awt-sui-row-slot">
+      {/* The editor keeps the focus: a row is picked with the arrows and Enter
+          there, or with the mouse (mousedown, so the editor does not blur). */}
+      <div
+        role="button"
+        tabIndex={-1}
+        aria-pressed={selected}
+        data-selected={selected ? "true" : undefined}
+        className="awt-sui-row"
+        style={{ minHeight: ROW_HEIGHT }}
+        onMouseDown={(event) => {
+          event.preventDefault();
+          onSelectRow(index);
+        }}
+      >
+        {row.Icon && (
+          <span className="awt-sui-row-icon">
+            <row.Icon fontSize="small" />
+          </span>
+        )}
+        <div className="awt-sui-row-text">
+          <div>{highlightLabel(row.label, query)}</div>
+          {row.email && (
+            <div className="awt-sui-row-email awt-sui-muted">{row.email}</div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
 function LoadingRows() {
   return (
-    <Stack spacing={0.5} sx={{ p: 1 }}>
+    <div className="awt-sui-skeletons">
       {[0, 1, 2].map((key) => (
-        <Skeleton key={key} variant="rounded" height={ROW_HEIGHT - 8} />
+        <div key={key} className="awt-sui-skeleton" style={{ height: ROW_HEIGHT - 8 }} />
       ))}
-    </Stack>
+    </div>
   );
 }
 
@@ -182,6 +170,7 @@ const CommandDropdownList = forwardRef(
     },
     ref
   ) => {
+    useSharedStyles();
     const resolvedMode = staticMode || items?.mode || "module";
     const moduleKey = staticModuleKey || items?.moduleKey;
     const moduleLabel = staticModuleLabel || items?.moduleLabel;
@@ -277,24 +266,26 @@ const CommandDropdownList = forwardRef(
 
     if (loading) {
       return (
-        <Paper elevation={4} sx={{ width: 260 }}>
+        <div className={`${CARD} awt-sui-list`}>
           <LoadingRows />
-        </Paper>
+        </div>
       );
     }
 
     if (loadError) {
       return (
-        <Paper elevation={4} sx={{ minWidth: 220, p: 1.5 }}>
-          <Stack spacing={1} alignItems="flex-start">
-            <Typography variant="body2" color="text.secondary">
-              Something went wrong.
-            </Typography>
-            <Button size="small" onClick={() => setRetryToken((token) => token + 1)}>
-              Retry
-            </Button>
-          </Stack>
-        </Paper>
+        <div className={`${CARD} awt-sui-message`}>
+          <div className="awt-sui-muted">Something went wrong.</div>
+          <button
+            type="button"
+            className="awt-sui-retry"
+            // The editor keeps the focus.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setRetryToken((token) => token + 1)}
+          >
+            Retry
+          </button>
+        </div>
       );
     }
 
@@ -309,11 +300,9 @@ const CommandDropdownList = forwardRef(
         return "No results found";
       })();
       return (
-        <Paper elevation={4} sx={{ minWidth: 220, p: 1.5 }}>
-          <Typography variant="body2" color="text.secondary">
-            {emptyMessage}
-          </Typography>
-        </Paper>
+        <div className={`${CARD} awt-sui-message awt-sui-muted`}>
+          {emptyMessage}
+        </div>
       );
     }
 
@@ -325,12 +314,10 @@ const CommandDropdownList = forwardRef(
     };
 
     return (
-      <Paper
-        elevation={4}
-        sx={{ width: 260, maxHeight: LIST_MAX_HEIGHT, overflow: "hidden" }}
-      >
+      <div className={`${CARD} awt-sui-list`} style={{ maxHeight: LIST_MAX_HEIGHT }}>
         {rows.length > VIRTUALIZE_THRESHOLD ? (
           <VirtualList
+            className="awt-sui-virtual"
             style={{ height: LIST_MAX_HEIGHT }}
             rowCount={rows.length}
             rowHeight={(index) =>
@@ -340,23 +327,13 @@ const CommandDropdownList = forwardRef(
             rowProps={rowProps}
           />
         ) : (
-          <List
-            dense
-            sx={{ maxHeight: LIST_MAX_HEIGHT, overflowY: "auto", py: 0.5 }}
-          >
+          <div className="awt-sui-scroll" style={{ maxHeight: LIST_MAX_HEIGHT }}>
             {rows.map((row, index) => (
-              <CommandRow
-                key={row.key}
-                flatRows={rows}
-                selectedIndex={selectedIndex}
-                query={query}
-                onSelectRow={commitRow}
-                index={index}
-              />
+              <CommandRow key={row.key} {...rowProps} index={index} />
             ))}
-          </List>
+          </div>
         )}
-      </Paper>
+      </div>
     );
   }
 );

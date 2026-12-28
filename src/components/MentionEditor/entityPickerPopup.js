@@ -45,7 +45,7 @@ export function openEntityPickerPopup({ anchorEl, editor, searchModules, getEnti
     // panel.reposition (not a one-off style.top/left assignment) both clamps
     // to the viewport and - via createFloatingPanel's ResizeObserver - keeps
     // reclamping as the panel grows, e.g. when EntityPickerPanel advances
-    // from the module step to the entity step and gains a search TextField.
+    // from the module step to the entity step and gains a search field.
     // Without this, a popup opened low in the viewport can have its entity
     // step pushed off-screen with no way to bring it back into view.
     panel.reposition(() => anchorEl.getBoundingClientRect());

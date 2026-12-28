@@ -53,6 +53,8 @@ export function createFloatingPanel(ListComponent, initialProps, editor) {
   const popupEl = document.createElement("div");
   popupEl.style.position = "absolute";
   popupEl.style.zIndex = String(POPUP_Z_INDEX);
+  // A modal Radix dialog turns pointer events off on the body.
+  popupEl.style.pointerEvents = "auto";
   document.body.appendChild(popupEl);
   popupEl.appendChild(component.element);
 
