@@ -5,6 +5,8 @@
   "main": "dist/index.js",
   "exports": {
     ".": "./dist/index.js",
+    "./EmojiPicker": "./dist/components/EmojiPicker/index.js",
+    "./StandaloneUnavailable": "./dist/components/StandaloneUnavailable/index.js",
     "./MentionEditor": "./dist/components/MentionEditor/index.js",
     "./RichTextFormattingToolbar": "./dist/components/RichTextFormattingToolbar/index.js",
     "./DataTable": "./dist/components/DataTable/index.js"

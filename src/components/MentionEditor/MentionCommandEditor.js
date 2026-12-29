@@ -2,8 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
-import Box from "@mui/material/Box";
-import FormHelperText from "@mui/material/FormHelperText";
+import { useSharedStyles } from "../../styles/useSharedStyles";
 import { createMentionExtension } from "./mentionExtension";
 import { ModuleChip } from "./moduleChipExtension";
 import { EntityChip } from "./entityChipExtension";
@@ -76,6 +75,7 @@ const MentionCommandEditor = forwardRef(function MentionCommandEditor({
   accentColor,
   minHeight = "24px",
 }, ref) {
+  useSharedStyles();
   const extensions = useMemo(
     () => [
       StarterKit.configure({
@@ -145,44 +145,18 @@ const MentionCommandEditor = forwardRef(function MentionCommandEditor({
   }), [editor]);
 
   return (
-    <Box>
-      <Box
-        sx={{
-          fontSize: 15,
-          "& .ProseMirror": {
-            outline: "none",
-            minHeight,
-            overflowWrap: "anywhere",
-          },
-          "& .ProseMirror p": { lineHeight: "28px" },
-          "& .ProseMirror ul:not([data-type='taskList'])": { listStyle: "disc", pl: "24px" },
-          "& .ProseMirror ol": { listStyle: "decimal", pl: "24px" },
-          "& .ProseMirror ul[data-type='taskList']": { listStyle: "none", pl: 0 },
-          "& .ProseMirror ul[data-type='taskList'] li": {
-            display: "flex",
-            alignItems: "flex-start",
-            gap: "6px",
-          },
-          "& .ProseMirror ul[data-type='taskList'] li > label": { mt: "6px", userSelect: "none" },
-          "& .ProseMirror ul[data-type='taskList'] li > div": { flex: 1 },
-          "& .ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div": {
-            color: "text.disabled",
-            textDecoration: "line-through",
-          },
-          "& .ProseMirror p.is-editor-empty": { overflow: "hidden" },
-          "& .ProseMirror p.is-editor-empty::before": {
-            content: "attr(data-placeholder)",
-            color: "text.disabled",
-            float: "left",
-            height: 0,
-            pointerEvents: "none",
-          },
+    <div>
+      <div
+        className="awt-sui-editor"
+        style={{
+          "--awt-sui-min-height":
+            typeof minHeight === "number" ? `${minHeight}px` : minHeight,
         }}
       >
         <EditorContent editor={editor} />
-      </Box>
-      {error && <FormHelperText error>{helperText}</FormHelperText>}
-    </Box>
+      </div>
+      {error && <p className="awt-sui-error">{helperText}</p>}
+    </div>
   );
 });
 

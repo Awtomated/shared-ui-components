@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
-import TextField from "@mui/material/TextField";
+import { useSharedStyles } from "../../styles/useSharedStyles";
 import CommandDropdownList from "./CommandDropdownList";
 
 /**
@@ -10,12 +8,13 @@ import CommandDropdownList from "./CommandDropdownList";
  * "@"/"/" triggers, there's no ProseMirror-typed query to source `query`
  * from (nothing is being typed into the document); the module step lists
  * every module immediately (short, fixed list - no search needed), while
- * the entity step keeps a small search TextField since a module's entity
+ * the entity step keeps a small search field since a module's entity
  * list can be long/paginated. CommandDropdownList itself (debounce,
  * loading/empty states, row rendering, keyboard nav) is untouched and
  * fully reused, same as the "/" command uses it.
  */
 function EntityPickerPanel({ searchModules, getEntityProvider, onCommit, onDismiss }) {
+  useSharedStyles();
   const [mode, setMode] = useState("module");
   const [moduleKey, setModuleKey] = useState(null);
   const [moduleLabel, setModuleLabel] = useState(null);
@@ -53,34 +52,33 @@ function EntityPickerPanel({ searchModules, getEntityProvider, onCommit, onDismi
     if (handled) event.preventDefault();
   };
 
-  // No search TextField in "module" mode, so this Box takes over keyboard
-  // focus/nav (Escape, arrows) that would otherwise live on the TextField.
+  // No search field in "module" mode, so this box takes over keyboard
+  // focus/nav (Escape, arrows) that would otherwise live on the field.
   useEffect(() => {
     if (mode === "module") boxRef.current?.focus();
   }, [mode]);
 
   return (
-    <Box
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
       ref={boxRef}
       tabIndex={mode === "module" ? -1 : undefined}
       onKeyDown={mode === "module" ? handleKeyDown : undefined}
-      sx={{ width: 260, outline: "none" }}
+      className="awt-sui-picker"
     >
       {mode === "entity" && (
-        <Paper elevation={4} sx={{ width: 260, mb: 0.5 }}>
-          <TextField
+        <div className="awt-sui awt-sui-card awt-sui-picker-search">
+          <input
+            // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
-            fullWidth
-            size="small"
-            variant="standard"
+            type="text"
+            className="awt-sui-input"
             placeholder={`Search ${moduleLabel || ""}...`}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
-            slotProps={{ input: { disableUnderline: true } }}
-            sx={{ px: 1.5, py: 0.75 }}
           />
-        </Paper>
+        </div>
       )}
       <CommandDropdownList
         ref={listRef}
@@ -92,7 +90,7 @@ function EntityPickerPanel({ searchModules, getEntityProvider, onCommit, onDismi
         getEntityProvider={getEntityProvider}
         command={handleCommand}
       />
-    </Box>
+    </div>
   );
 }
 
